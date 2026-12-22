@@ -161,3 +161,33 @@ cd frontend
 npm install
 npm run dev
 ```
+
+## Loading and updating data
+
+Load one court and year at a time. Court codes are listed in the dataset's `high_courts.csv`; replace `~` with `_` in S3 paths.
+
+```bash
+aws s3 sync s3://indian-high-court-judgments/metadata/parquet/ ./data/parquet \
+  --exclude "*" --include "year=2024/court=XX_Y/*" --no-sign-request
+```
+
+Run the same command on a schedule to fetch only new or changed files, then import them.
+
+## Roadmap
+
+- [ ] Import and clean one small court
+- [ ] FastAPI search and dashboard endpoints
+- [ ] React search, case and dashboard pages
+- [ ] PDF fetch and text saving on first open
+- [ ] Plain-language search
+- [ ] Summaries and Q&A with sources
+- [ ] Add the remaining High Courts in stages
+- [ ] Scheduled data updates
+
+## Limitations
+
+- Covers High Courts only, not the Supreme Court, district courts or Acts.
+- Search inside judgment text covers only saved text.
+- The first opening of a case is slower, especially for scanned PDFs.
+- Completeness depends on the source dataset.
+- The full dataset needs paid database hosting.
