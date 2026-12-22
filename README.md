@@ -55,3 +55,32 @@ flowchart TD
 6. If no PDF is found, the case details are shown with "PDF not available".
 
 **Asking a question:** the backend picks the relevant parts of the judgment and asks the LLM to answer from them, showing the sources.
+
+## Tech stack
+
+| Part | Choice |
+| --- | --- |
+| Frontend | React, TypeScript, Vite, Tailwind CSS |
+| Backend | Python, FastAPI |
+| Database | PostgreSQL with pgvector |
+| Data import | DuckDB |
+| PDF text | PDF text extraction, OCR for scans |
+| AI features | An LLM with retrieval (RAG), LangGraph |
+
+## Data source
+
+The [Indian High Court Judgments](https://github.com/vanga/indian-high-court-judgments) open dataset from Dattam Labs.
+
+- Covers 25 High Courts, about 17.8 million judgments
+- Public bucket: `s3://indian-high-court-judgments` (region `ap-south-1`)
+- No AWS account or API key needed
+- Updated daily
+- Licence: CC-BY-4.0
+
+| Path | Contents |
+| --- | --- |
+| `metadata/parquet/` | Case details, used for import |
+| `data/pdf/` | Single judgment PDFs, used on demand |
+| `data/tar/` | PDF archives, for bulk processing |
+
+The dataset is large (about 1.25 TiB of archives), so the app does **not** download all PDFs.
