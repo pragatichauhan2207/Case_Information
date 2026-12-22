@@ -111,3 +111,53 @@ Planned endpoints:
 | GET | `/api/judgments/{id}/text` | Judgment text, fetched on first open |
 | POST | `/api/judgments/{id}/ask` | Question and answer with sources |
 | GET | `/api/stats` | Dashboard numbers |
+
+## Project structure
+
+```
+Case_Information/
+├── backend/
+│   ├── app/
+│   │   ├── main.py          # FastAPI entry point
+│   │   ├── routes/          # API endpoints
+│   │   ├── services/        # search, PDF fetch, LLM
+│   │   └── db/              # models and migrations
+│   └── requirements.txt
+├── frontend/                # React app
+├── pipeline/                # dataset import and cleaning
+└── README.md
+```
+
+## Setup
+
+**You need:** Python 3.11+, Node.js 20+, PostgreSQL with pgvector, and Tesseract for OCR.
+
+```bash
+git clone https://github.com/pragatichauhan2207/Case_Information.git
+cd Case_Information
+```
+
+Create `backend/.env` and never commit it:
+
+```
+DATABASE_URL=postgresql://user:password@localhost:5432/caseinfo
+LLM_API_KEY=your-key
+```
+
+Backend:
+
+```bash
+cd backend
+python -m venv venv
+source venv/bin/activate      # Windows: venv\Scripts\activate
+pip install -r requirements.txt
+uvicorn app.main:app --reload
+```
+
+Frontend:
+
+```bash
+cd frontend
+npm install
+npm run dev
+```
