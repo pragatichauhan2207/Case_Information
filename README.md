@@ -191,3 +191,9 @@ Run the same command on a schedule to fetch only new or changed files, then impo
 - The first opening of a case is slower, especially for scanned PDFs.
 - Completeness depends on the source dataset.
 - The full dataset needs paid database hosting.
+
+## Attribution and disclaimer
+
+Judgment data comes from the Indian High Court Judgments dataset by [Dattam Labs](https://dattam.in), licensed under CC-BY-4.0.
+
+This is an educational project, not legal advice. AI summaries can be wrong. Always check the official court record.
