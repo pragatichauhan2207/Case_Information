@@ -27,3 +27,31 @@ Search, explore and understand judgments from India's 25 High Courts in one plac
 - **Case pages:** case details, plus the judgment PDF and its text.
 - **Dashboards:** case counts by court, year, judge and disposal outcome.
 - **Summaries and Q&A:** answers built from the judgment text, with sources shown.
+
+## Architecture
+
+```mermaid
+flowchart TD
+    U[User] --> W[React website]
+    W --> A[FastAPI backend]
+    A --> DB[(PostgreSQL + pgvector)]
+    A --> L[LLM]
+    A -->|only if text is not saved| S[(Amazon S3: judgment PDFs)]
+    D[Dattam Labs Parquet metadata] --> I[DuckDB import and cleaning]
+    I --> DB
+```
+
+## How a request works
+
+**Search and dashboards** use only the project database.
+
+**Opening a case:**
+
+1. The backend checks whether the judgment text is already saved.
+2. If it is, the text is returned from the database.
+3. If not, the backend fetches that one PDF from Amazon S3.
+4. It extracts the text, using OCR for scanned pages.
+5. It saves the text, so later users get it from the database.
+6. If no PDF is found, the case details are shown with "PDF not available".
+
+**Asking a question:** the backend picks the relevant parts of the judgment and asks the LLM to answer from them, showing the sources.
