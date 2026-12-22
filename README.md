@@ -84,3 +84,30 @@ The [Indian High Court Judgments](https://github.com/vanga/indian-high-court-jud
 | `data/tar/` | PDF archives, for bulk processing |
 
 The dataset is large (about 1.25 TiB of archives), so the app does **not** download all PDFs.
+
+## Database design
+
+| Table | Holds |
+| --- | --- |
+| `courts` | High Courts and their dataset codes |
+| `judges` | Judge names |
+| `case_types` | Case type values |
+| `judgments` | CNR, title, dates, outcome, PDF pointer, saved text |
+| `judgment_judges` | Which judges sat on which judgment |
+| `chunks` | Text pieces and embeddings for Q&A |
+
+Duplicates are removed using `cnr`, `decision_date` and `order_number`. Older rows without an order number use `cnr` and `decision_date`.
+
+## API
+
+Planned endpoints:
+
+| Method | Endpoint | Purpose |
+| --- | --- | --- |
+| GET | `/api/courts` | List courts |
+| GET | `/api/judgments` | Search with filters and pagination |
+| POST | `/api/search` | Plain-language search |
+| GET | `/api/judgments/{id}` | Case details |
+| GET | `/api/judgments/{id}/text` | Judgment text, fetched on first open |
+| POST | `/api/judgments/{id}/ask` | Question and answer with sources |
+| GET | `/api/stats` | Dashboard numbers |
