@@ -59,3 +59,17 @@ class CaseDetail(Base):
     pdf_link: Mapped[str | None] = mapped_column(Text)
     pdf_key: Mapped[str | None] = mapped_column(Text)
     fetched_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+
+class Judge(Base):
+    __tablename__ = "judges"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    name: Mapped[str] = mapped_column(String, unique=True)
+
+
+class CaseJudge(Base):
+    __tablename__ = "case_judges"
+
+    case_id: Mapped[int] = mapped_column(ForeignKey("cases.id"), primary_key=True)
+    judge_id: Mapped[int] = mapped_column(ForeignKey("judges.id"), primary_key=True)
