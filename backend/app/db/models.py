@@ -1,6 +1,14 @@
-from datetime import date
+from datetime import date, datetime
 
-from sqlalchemy import ForeignKey, Index, Integer, String, Text, UniqueConstraint
+from sqlalchemy import (
+    DateTime,
+    ForeignKey,
+    Index,
+    Integer,
+    String,
+    Text,
+    UniqueConstraint,
+)
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.db.base import Base
@@ -39,3 +47,15 @@ class Case(Base):
     title: Mapped[str | None] = mapped_column(Text)
     decision_date: Mapped[date | None]
     disposal_nature: Mapped[str | None] = mapped_column(String)
+
+
+class CaseDetail(Base):
+    """Full details, fetched from S3 the first time a case is opened."""
+
+    __tablename__ = "case_details"
+
+    case_id: Mapped[int] = mapped_column(ForeignKey("cases.id"), primary_key=True)
+    description: Mapped[str | None] = mapped_column(Text)
+    pdf_link: Mapped[str | None] = mapped_column(Text)
+    pdf_key: Mapped[str | None] = mapped_column(Text)
+    fetched_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
