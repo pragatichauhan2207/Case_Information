@@ -59,3 +59,30 @@ PDF files are not stored by this project. The **slim index** holds the name, cas
 | Data loading | DuckDB |
 | PDF text | PyMuPDF (licence to be checked), Tesseract OCR for scans |
 | AI features | An LLM with retrieval (provider not chosen yet) |
+
+## Search and AI design
+
+- Case numbers and CNRs use exact match.
+- Names use word search. Trigram search is used only for spelling mistakes.
+- Results come 20 per page, and repeated searches are cached.
+- Suggestions start at 3 letters and come from a table of unique party names.
+- Short judgments are sent to the LLM in full. Long ones are split into chunks, and only the matching chunks are sent.
+- Each summary is created once and saved.
+- If an answer is not in the judgment, the service should say so.
+
+### Speed targets and estimates
+
+These have not been measured yet.
+
+| Action | Time |
+| --- | --- |
+| Search | under 0.3 s (target) |
+| Opening a new case | 5 to 15 s |
+| Scanned PDF | 30 s to a few minutes |
+| AI answer | 5 to 20 s |
+
+## Data source
+
+[Indian High Court Judgments](https://github.com/vanga/indian-high-court-judgments), a public dataset from Dattam Labs, licensed under CC-BY-4.0.
+
+Bucket: `s3://indian-high-court-judgments`
