@@ -86,3 +86,30 @@ These have not been measured yet.
 [Indian High Court Judgments](https://github.com/vanga/indian-high-court-judgments), a public dataset from Dattam Labs, licensed under CC-BY-4.0.
 
 Bucket: `s3://indian-high-court-judgments`
+
+## Roadmap
+
+Each milestone is finished before the next one starts.
+
+| Milestone | Work | Done when |
+| --- | --- | --- |
+| M0: Setup | Repository, health check, database, tables | The backend runs on development laptops |
+| M1: Data loading | Clean and load all 25 courts | Counts match the source and gaps are listed |
+| M2: Search | Search, suggestions, cache, case details | Common searches take under 0.3 s |
+| M3: PDF to text | Extract text, OCR for scans | No case is processed twice |
+| M4: Smart search | Plain-language search, statistics | Filters are returned with results |
+| M5: Summary and Q&A | Summaries and answers | Missing answers are reported as missing |
+| M6: Deploy | Testing and deployment in Mumbai | The live API works for all courts |
+
+### Later
+
+- Website (React, TypeScript, Tailwind CSS)
+- User accounts, saved cases, alerts and a mobile app
+- Hindi and regional languages
+- Supreme Court and district courts
+
+### Before public launch
+
+- Security and rate limiting
+- Database backups and monitoring
+- Privacy policy and terms, checked against India's DPDP law
