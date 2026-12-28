@@ -113,3 +113,35 @@ Each milestone is finished before the next one starts.
 - Security and rate limiting
 - Database backups and monitoring
 - Privacy policy and terms, checked against India's DPDP law
+
+## Development setup
+
+The code is not in the repository yet. These are the planned steps once M0 is complete.
+
+You need Git, Python and Docker Desktop.
+
+```bash
+git clone https://github.com/pragatichauhan2207/Case_Information.git
+cd Case_Information
+docker compose up -d
+cd backend
+python -m venv .venv
+.venv\Scripts\activate
+pip install -r requirements.txt
+alembic upgrade head
+uvicorn app.main:app --reload
+```
+
+Create `backend/.env` with your `DATABASE_URL` before running the migration. Never commit this file.
+
+## Limitations
+
+- Covers High Courts only.
+- Completeness depends on the source dataset.
+- The first opening of a case is slower, especially for scanned PDFs.
+
+## Privacy and disclaimer
+
+Searching by name can affect people's privacy. A case-removal request and a disclaimer are planned.
+
+This project is not legal advice. AI summaries and answers can be wrong. Always check the official court record.
