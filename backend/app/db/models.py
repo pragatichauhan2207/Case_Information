@@ -73,3 +73,19 @@ class CaseJudge(Base):
 
     case_id: Mapped[int] = mapped_column(ForeignKey("cases.id"), primary_key=True)
     judge_id: Mapped[int] = mapped_column(ForeignKey("judges.id"), primary_key=True)
+
+
+class FetchStatus(Base):
+    """Load progress per court and year. status: loading, ready or failed."""
+
+    __tablename__ = "fetch_status"
+    __table_args__ = (UniqueConstraint("court_id", "year"),)
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    court_id: Mapped[int] = mapped_column(ForeignKey("courts.id"))
+    year: Mapped[int] = mapped_column(Integer)
+    status: Mapped[str] = mapped_column(String)
+    source_count: Mapped[int | None] = mapped_column(Integer)
+    loaded_count: Mapped[int | None] = mapped_column(Integer)
+    loaded_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    error: Mapped[str | None] = mapped_column(Text)
