@@ -22,3 +22,40 @@ People usually remember a party name, not the court or year of a case. Case Info
 ## Scope
 
 The current work is backend only. The website comes later.
+
+## How it works
+
+```mermaid
+flowchart LR
+    U[User] <--> A[FastAPI backend]
+    A <--> R[(Redis)]
+    A <--> DB[(PostgreSQL)]
+    A -->|if missing| S[(AWS S3)]
+```
+
+1. The user enters a name, case number or CNR.
+2. The backend searches the project database and returns results.
+3. When a case is opened, missing details and the PDF come from S3.
+4. The PDF text is extracted once and saved.
+
+## Where data lives
+
+| Store | Holds |
+| --- | --- |
+| PostgreSQL | Courts, slim index, case details, judges, text, chunks, embeddings, summaries, fetch status |
+| Redis | Results of repeated searches, for a short time |
+| AWS S3 (public, read only) | Source PDFs and metadata |
+
+PDF files are not stored by this project. The **slim index** holds the name, case number, court and year of every case, so that the first search is fast.
+
+## Tech stack
+
+| Part | Choice |
+| --- | --- |
+| API | Python, FastAPI |
+| Database | PostgreSQL with `pg_trgm` and `pgvector` |
+| Tables and migrations | SQLAlchemy, Alembic |
+| Cache | Redis |
+| Data loading | DuckDB |
+| PDF text | PyMuPDF (licence to be checked), Tesseract OCR for scans |
+| AI features | An LLM with retrieval (provider not chosen yet) |
