@@ -56,3 +56,22 @@ def clean_row(raw: dict) -> dict:
         "decision_date": clean_date(raw["decision_date"]),
         "disposal_nature": disposal.capitalize() if disposal else None,
     }
+
+
+def remove_duplicates(rows: list[dict]) -> list[dict]:
+    """Keep one row for each (cnr, decision_date, case_number).
+
+    These are the fields of the unique key in the cases table. From repeated
+    rows, the one with the most filled fields is kept.
+    """
+    best: dict[tuple, dict] = {}
+    for row in rows:
+        key = (row["cnr"], row["decision_date"], row["case_number"])
+        kept = best.get(key)
+        if kept is None or _filled(row) > _filled(kept):
+            best[key] = row
+    return list(best.values())
+
+
+def _filled(row: dict) -> int:
+    return sum(value is not None for value in row.values())
