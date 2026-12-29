@@ -89,3 +89,13 @@ class FetchStatus(Base):
     loaded_count: Mapped[int | None] = mapped_column(Integer)
     loaded_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     error: Mapped[str | None] = mapped_column(Text)
+
+
+class PartyName(Base):
+    """A party name taken from case titles, for suggestions."""
+
+    __tablename__ = "party_names"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    name: Mapped[str] = mapped_column(String, unique=True)
+    case_count: Mapped[int] = mapped_column(Integer, default=0)
