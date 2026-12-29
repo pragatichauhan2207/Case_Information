@@ -26,3 +26,20 @@ def court_report(session: Session, court_code: str, source_years: list[int]) -> 
         "not_ready": {s.year: s.status for s in statuses if s.status != "ready"},
         "missing_years": sorted(set(source_years) - tried),
     }
+
+
+def format_report(court_code: str, name: str, report: dict) -> str:
+    """Write the report of one court as readable text."""
+    difference = report["source_count"] - report["loaded_count"]
+    lines = [
+        f"{court_code} {name}",
+        f"  years ready: {report['years_ready']}",
+        f"  source rows: {report['source_count']}, loaded: {report['loaded_count']},"
+        f" difference: {difference}",
+    ]
+    if report["not_ready"]:
+        lines.append(f"  not ready: {report['not_ready']}")
+    if report["missing_years"]:
+        years = ", ".join(map(str, report["missing_years"]))
+        lines.append(f"  not loaded: {years}")
+    return "\n".join(lines)
