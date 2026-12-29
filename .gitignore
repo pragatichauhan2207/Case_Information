@@ -5,3 +5,4 @@ data/
 *.pdf
 *.parquet
 CLAUDE.local.md
+explanation/
