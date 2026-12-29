@@ -5,8 +5,16 @@ import pytest
 from app.loader.clean import (
     case_number_from_title,
     clean_date,
+    clean_row,
     clean_text,
 )
+
+
+def raw_row(**values):
+    row = dict.fromkeys(
+        ["title", "cnr", "decision_date", "disposal_nature", "bench", "withheld"]
+    )
+    return row | values
 
 
 def test_clean_text():
@@ -35,3 +43,26 @@ def test_clean_date():
     assert clean_date(datetime(2024, 9, 20, 0, 0)) == date(2024, 9, 20)
     assert clean_date(date(1700, 1, 1)) is None
     assert clean_date(date(2999, 1, 1)) is None
+
+
+def test_clean_row():
+    row = clean_row(
+        raw_row(
+            title=" WP/1/2024 of  A Vs B ",
+            cnr="skhc01",
+            disposal_nature="DISPOSED OFF",
+            bench="b",
+        )
+    )
+
+    assert row["title"] == "WP/1/2024 of A Vs B"
+    assert row["case_number"] == "WP/1/2024"
+    assert row["cnr"] == "SKHC01"
+    assert row["disposal_nature"] == "Disposed off"
+
+
+def test_withheld_row_is_kept():
+    row = clean_row(raw_row(cnr="HCBM01", withheld=True))
+
+    assert row["cnr"] == "HCBM01"
+    assert row["title"] is None
