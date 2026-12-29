@@ -31,3 +31,13 @@ def case_number_from_title(title: str | None) -> str | None:
     if match is None:
         return None
     return normalise_case_number("/".join(match.groups()))
+
+
+def clean_date(value: date | datetime | None) -> date | None:
+    """Keep only the date. Dates that cannot be right become None."""
+    if value is None:
+        return None
+    day = value.date() if isinstance(value, datetime) else value
+    if day.year < OLDEST_YEAR or day > date.today():
+        return None
+    return day
