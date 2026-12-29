@@ -4,6 +4,7 @@ import pytest
 
 from app.loader.clean import (
     case_number_from_title,
+    clean_date,
     clean_text,
 )
 
@@ -28,3 +29,9 @@ def test_clean_text():
 )
 def test_case_number_from_title(title, expected):
     assert case_number_from_title(title) == expected
+
+
+def test_clean_date():
+    assert clean_date(datetime(2024, 9, 20, 0, 0)) == date(2024, 9, 20)
+    assert clean_date(date(1700, 1, 1)) is None
+    assert clean_date(date(2999, 1, 1)) is None
