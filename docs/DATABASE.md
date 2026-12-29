@@ -10,7 +10,7 @@ PostgreSQL with `pg_trgm` and `pgvector`. SQLAlchemy models, Alembic migrations.
 | judges | id, name (unique) | M0 |
 | case_judges | case_id, judge_id | M0 |
 | fetch_status | court_id, year (unique together), status (loading, ready, failed), source_count, loaded_count, loaded_at, error | M0 |
-| party_names | id, name (unique), case_count | M2 |
+| party_names | id, name (unique), case_count; built from titles by `python -m app.loader names` | M2 |
 | documents | case_id (PK), status (processing, ready, failed), error, processed_at | M3 |
 | case_pages | case_id, page_no, text | M3 |
 | summaries | case_id (PK), summary, model, created_at | M5 |
@@ -18,7 +18,7 @@ PostgreSQL with `pg_trgm` and `pgvector`. SQLAlchemy models, Alembic migrations.
 
 ## Indexes
 - Unique: (court_id, cnr, decision_date, case_number), `NULLS NOT DISTINCT` (PostgreSQL 15+). Check against real data.
-- Exact: cnr; normalised case_number.
+- Exact: cnr; case_number (stored normalised: upper case, no spaces around "/").
 - Word search: GIN full-text on title, `simple` configuration.
 - Spelling: GIN trigram on title and party_names.name.
 - Filters: (court_id, year).

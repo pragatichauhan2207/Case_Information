@@ -4,8 +4,10 @@ from sqlalchemy.orm import Session
 
 from app.db.models import Court
 from app.db.session import get_session
+from app.search.api import router as search_router
 
 app = FastAPI(title="Case Information")
+app.include_router(search_router)
 
 
 @app.get("/health")
