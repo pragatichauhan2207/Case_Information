@@ -7,6 +7,7 @@ from app.loader.clean import (
     clean_date,
     clean_row,
     clean_text,
+    remove_duplicates,
 )
 
 
@@ -66,3 +67,13 @@ def test_withheld_row_is_kept():
 
     assert row["cnr"] == "HCBM01"
     assert row["title"] is None
+
+
+def test_remove_duplicates_keeps_the_fuller_row():
+    empty = clean_row(raw_row(cnr="C1", title="WP/1/2024 of A Vs B"))
+    full = clean_row(raw_row(cnr="C1", title="WP/1/2024 of A Vs B", bench="b"))
+    other = clean_row(
+        raw_row(cnr="C1", title="WP/1/2024 of A Vs B", decision_date=date(2024, 1, 2))
+    )
+
+    assert remove_duplicates([empty, full, other]) == [full, other]
