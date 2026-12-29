@@ -11,6 +11,9 @@ S3_ROOT = "s3://indian-high-court-judgments/metadata/parquet"
 # Only what the slim index needs. raw_html is never read.
 COLUMNS = ("title", "cnr", "decision_date", "disposal_nature", "bench", "withheld")
 
+# Read for one case only, when its details are asked for.
+DETAIL_COLUMNS = COLUMNS + ("description", "judge", "pdf_link")
+
 
 def connect() -> duckdb.DuckDBPyConnection:
     """Open a DuckDB connection that can read the public S3 bucket."""
@@ -39,6 +42,24 @@ def read_cases(
     result = connection.execute(sql, [pattern])
     while rows := result.fetchmany(batch_size):
         yield [dict(zip(COLUMNS, row)) for row in rows]
+
+
+def read_case_rows(
+    connection: duckdb.DuckDBPyConnection,
+    court_code: str,
+    year: int,
+    cnr: str,
+    root: str = S3_ROOT,
+) -> list[dict]:
+    """Return the source rows of one CNR, with the detail columns."""
+    query = _select(connection, court_code, year, root, DETAIL_COLUMNS)
+    if query is None:
+        return []
+    sql, pattern = query
+    result = connection.execute(
+        f"SELECT * FROM ({sql}) WHERE upper(trim(cnr)) = ?", [pattern, cnr]
+    )
+    return [dict(zip(DETAIL_COLUMNS, row)) for row in result.fetchall()]
 
 
 def _select(connection, court_code, year, root, columns) -> tuple[str, str] | None:
