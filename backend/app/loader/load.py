@@ -23,3 +23,17 @@ def available_years(
     pattern = f"{root}/year=*/court={s3_code(court_code)}/bench=*/*.parquet"
     files = connection.execute("SELECT file FROM glob(?)", [pattern]).fetchall()
     return sorted({int(re.search(r"year=(\d+)", path).group(1)) for (path,) in files})
+
+
+def upsert_cases(session: Session, rows: list[dict]) -> None:
+    """Insert rows. A row with the same unique key is updated instead."""
+    for start in range(0, len(rows), BATCH_SIZE):
+        statement = insert(Case).values(rows[start : start + BATCH_SIZE])
+        statement = statement.on_conflict_do_update(
+            constraint="uq_cases_court_cnr_decision_date_case_number",
+            set_={
+                name: statement.excluded[name]
+                for name in ("year", "bench", "title", "disposal_nature")
+            },
+        )
+        session.execute(statement)
