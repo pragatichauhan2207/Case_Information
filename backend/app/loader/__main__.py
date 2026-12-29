@@ -3,13 +3,14 @@
 python -m app.loader courts
 python -m app.loader load --court 11~24 [--year 2024]
 python -m app.loader report [--court 11~24]
+python -m app.loader names
 """
 
 import argparse
 import sys
 import time
 
-from sqlalchemy import select
+from sqlalchemy import select, text
 
 from app.db.models import Court, FetchStatus
 from app.db.session import SessionLocal
@@ -17,6 +18,14 @@ from app.loader.courts import COURTS, load_courts
 from app.loader.load import available_years, load_court_year
 from app.loader.report import court_report, format_report
 from app.loader.source import connect
+from app.search.names import build_party_names
+
+
+def analyse(*tables: str) -> None:
+    """Refresh table statistics. Without them PostgreSQL plans searches badly."""
+    with SessionLocal.begin() as session:
+        for table in tables:
+            session.execute(text(f"ANALYZE {table}"))
 
 
 def load(court_code: str, year: int | None) -> int:
@@ -45,6 +54,7 @@ def load(court_code: str, year: int | None) -> int:
         )
         seconds = time.perf_counter() - started
         print(f"{court_code} {current}: {status.status} {result} ({seconds:.1f} s)")
+    analyse("cases")
     return failures
 
 
@@ -67,6 +77,7 @@ def main() -> None:
     load_parser.add_argument("--year", type=int, help="default: all years")
     report_parser = commands.add_parser("report", help="counts and missing data")
     report_parser.add_argument("--court", choices=list(COURTS), help="default: all")
+    commands.add_parser("names", help="build the party names for suggestions")
     args = parser.parse_args()
 
     with SessionLocal.begin() as session:
@@ -74,6 +85,10 @@ def main() -> None:
 
     if args.command == "courts":
         print(f"Saved {len(COURTS)} courts.")
+    elif args.command == "names":
+        with SessionLocal.begin() as session:
+            print(f"Party names: {build_party_names(session)}.")
+        analyse("party_names")
     elif args.command == "report":
         report(args.court)
     elif load(args.court, args.year):
