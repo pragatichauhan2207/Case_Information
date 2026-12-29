@@ -4,6 +4,11 @@ Codes and names are copied from court-codes.json in the dataset repository:
 https://github.com/vanga/indian-high-court-judgments
 """
 
+from sqlalchemy.dialects.postgresql import insert
+from sqlalchemy.orm import Session
+
+from app.db.models import Court
+
 COURTS = {
     "1~12": "High Court of Jammu and Kashmir",
     "2~5": "High Court of Himachal Pradesh",
@@ -36,3 +41,14 @@ COURTS = {
 def s3_code(code: str) -> str:
     """Return the court code as S3 folder names write it: 11~24 becomes 11_24."""
     return code.replace("~", "_")
+
+
+def load_courts(session: Session) -> None:
+    """Insert all courts. Running it again updates names and adds no duplicates."""
+    rows = [{"code": code, "name": name} for code, name in COURTS.items()]
+    statement = insert(Court).values(rows)
+    statement = statement.on_conflict_do_update(
+        index_elements=[Court.code],
+        set_={"name": statement.excluded.name},
+    )
+    session.execute(statement)
