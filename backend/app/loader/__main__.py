@@ -2,6 +2,7 @@
 
 python -m app.loader courts
 python -m app.loader load --court 11~24 [--year 2024]
+python -m app.loader report [--court 11~24]
 """
 
 import argparse
@@ -14,6 +15,7 @@ from app.db.models import Court, FetchStatus
 from app.db.session import SessionLocal
 from app.loader.courts import COURTS, load_courts
 from app.loader.load import available_years, load_court_year
+from app.loader.report import court_report, format_report
 from app.loader.source import connect
 
 
@@ -46,6 +48,16 @@ def load(court_code: str, year: int | None) -> int:
     return failures
 
 
+def report(court_code: str | None) -> None:
+    """Print loaded counts and missing years, for one court or all."""
+    connection = connect()
+    for code in [court_code] if court_code else COURTS:
+        years = available_years(connection, code)
+        with SessionLocal() as session:
+            summary = court_report(session, code, years)
+        print(format_report(code, COURTS[code], summary), flush=True)
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(prog="python -m app.loader")
     commands = parser.add_subparsers(dest="command", required=True)
@@ -53,6 +65,8 @@ def main() -> None:
     load_parser = commands.add_parser("load", help="load the cases of one court")
     load_parser.add_argument("--court", required=True, choices=list(COURTS))
     load_parser.add_argument("--year", type=int, help="default: all years")
+    report_parser = commands.add_parser("report", help="counts and missing data")
+    report_parser.add_argument("--court", choices=list(COURTS), help="default: all")
     args = parser.parse_args()
 
     with SessionLocal.begin() as session:
@@ -60,6 +74,8 @@ def main() -> None:
 
     if args.command == "courts":
         print(f"Saved {len(COURTS)} courts.")
+    elif args.command == "report":
+        report(args.court)
     elif load(args.court, args.year):
         sys.exit(1)
 
