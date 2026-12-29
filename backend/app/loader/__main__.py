@@ -1,19 +1,67 @@
-"""Command line for the loader. Run from backend/: python -m app.loader courts"""
+"""Command line for the loader. Run from backend/.
+
+python -m app.loader courts
+python -m app.loader load --court 11~24 [--year 2024]
+"""
 
 import argparse
+import sys
+import time
 
+from sqlalchemy import select
+
+from app.db.models import Court, FetchStatus
 from app.db.session import SessionLocal
 from app.loader.courts import COURTS, load_courts
+from app.loader.load import available_years, load_court_year
+from app.loader.source import connect
+
+
+def load(court_code: str, year: int | None) -> int:
+    """Load one court, all years or one year. Returns the number of failures."""
+    connection = connect()
+    years = [year] if year else available_years(connection, court_code)
+    if not years:
+        print(f"The source has no files for court {court_code}.")
+        return 1
+
+    failures = 0
+    for current in years:
+        started = time.perf_counter()
+        ok = load_court_year(SessionLocal, connection, court_code, current)
+        failures += not ok
+        with SessionLocal() as session:
+            status = session.scalars(
+                select(FetchStatus)
+                .join(Court, Court.id == FetchStatus.court_id)
+                .where(Court.code == court_code, FetchStatus.year == current)
+            ).one()
+        result = (
+            f"source={status.source_count} loaded={status.loaded_count}"
+            if ok
+            else f"error={status.error}"
+        )
+        seconds = time.perf_counter() - started
+        print(f"{court_code} {current}: {status.status} {result} ({seconds:.1f} s)")
+    return failures
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(prog="python -m app.loader")
-    parser.add_argument("command", choices=["courts"], help="what to load")
-    parser.parse_args()
+    commands = parser.add_subparsers(dest="command", required=True)
+    commands.add_parser("courts", help="save the 25 courts")
+    load_parser = commands.add_parser("load", help="load the cases of one court")
+    load_parser.add_argument("--court", required=True, choices=list(COURTS))
+    load_parser.add_argument("--year", type=int, help="default: all years")
+    args = parser.parse_args()
 
     with SessionLocal.begin() as session:
         load_courts(session)
-    print(f"Saved {len(COURTS)} courts.")
+
+    if args.command == "courts":
+        print(f"Saved {len(COURTS)} courts.")
+    elif load(args.court, args.year):
+        sys.exit(1)
 
 
 if __name__ == "__main__":
