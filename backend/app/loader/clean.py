@@ -41,3 +41,18 @@ def clean_date(value: date | datetime | None) -> date | None:
     if day.year < OLDEST_YEAR or day > date.today():
         return None
     return day
+
+
+def clean_row(raw: dict) -> dict:
+    """Clean one row from the reader. Withheld rows are kept as the source has them."""
+    title = clean_text(raw["title"])
+    disposal = clean_text(raw["disposal_nature"])
+    cnr = clean_text(raw["cnr"])
+    return {
+        "bench": clean_text(raw["bench"]),
+        "cnr": cnr.upper() if cnr else None,
+        "case_number": case_number_from_title(title),
+        "title": title,
+        "decision_date": clean_date(raw["decision_date"]),
+        "disposal_nature": disposal.capitalize() if disposal else None,
+    }
