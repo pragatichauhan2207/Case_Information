@@ -37,3 +37,13 @@ def upsert_cases(session: Session, rows: list[dict]) -> None:
             },
         )
         session.execute(statement)
+
+
+def save_status(session: Session, court_id: int, year: int, **values) -> None:
+    """Create or update the fetch_status row of one court and year."""
+    statement = insert(FetchStatus).values(court_id=court_id, year=year, **values)
+    statement = statement.on_conflict_do_update(
+        index_elements=[FetchStatus.court_id, FetchStatus.year],
+        set_=values,
+    )
+    session.execute(statement)
