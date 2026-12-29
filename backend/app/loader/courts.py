@@ -31,3 +31,8 @@ COURTS = {
     "33~10": "Madras High Court",
     "36~29": "High Court for State of Telangana",
 }
+
+
+def s3_code(code: str) -> str:
+    """Return the court code as S3 folder names write it: 11~24 becomes 11_24."""
+    return code.replace("~", "_")
