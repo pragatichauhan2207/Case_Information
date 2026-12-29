@@ -15,3 +15,19 @@ def clean_text(value: str | None) -> str | None:
         return None
     text = " ".join(value.replace("\x00", "").split())
     return text or None
+
+
+def normalise_case_number(value: str | None) -> str | None:
+    """Write a case number in one form: upper case, no spaces around "/"."""
+    text = clean_text(value)
+    if text is None:
+        return None
+    return re.sub(r"\s*/\s*", "/", text).upper().lstrip("/") or None
+
+
+def case_number_from_title(title: str | None) -> str | None:
+    """Take the case number from the start of a title, if it has one."""
+    match = CASE_NUMBER.match(clean_text(title) or "")
+    if match is None:
+        return None
+    return normalise_case_number("/".join(match.groups()))
