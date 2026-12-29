@@ -47,3 +47,55 @@ def save_status(session: Session, court_id: int, year: int, **values) -> None:
         set_=values,
     )
     session.execute(statement)
+
+
+def load_court_year(
+    sessions: sessionmaker,
+    connection: duckdb.DuckDBPyConnection,
+    court_code: str,
+    year: int,
+    root: str = S3_ROOT,
+) -> bool:
+    """Load one court and year. Returns False if it failed.
+
+    The cases are saved in one transaction, so a failed load leaves no half data.
+    """
+    with sessions.begin() as session:
+        court_id = session.scalars(
+            select(Court.id).where(Court.code == court_code)
+        ).one()
+        save_status(session, court_id, year, status="loading", error=None)
+
+    try:
+        rows = [
+            clean_row(raw)
+            for batch in read_cases(connection, court_code, year, root=root)
+            for raw in batch
+        ]
+        source_count = len(rows)
+        rows = [
+            row | {"court_id": court_id, "year": year}
+            for row in remove_duplicates(rows)
+        ]
+        with sessions.begin() as session:
+            upsert_cases(session, rows)
+            loaded_count = session.scalar(
+                select(func.count())
+                .select_from(Case)
+                .where(Case.court_id == court_id, Case.year == year)
+            )
+            save_status(
+                session,
+                court_id,
+                year,
+                status="ready",
+                source_count=source_count,
+                loaded_count=loaded_count,
+                loaded_at=datetime.now(timezone.utc),
+                error=None,
+            )
+    except Exception as error:
+        with sessions.begin() as session:
+            save_status(session, court_id, year, status="failed", error=str(error)[:1000])
+        return False
+    return True
